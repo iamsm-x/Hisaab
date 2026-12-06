@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f4">
+    <meta name="description" content="A clear, private way to track shared group expenses and settle up.">
+    <meta property="og:title" content="HISAAB | Shared costs, settled clearly">
+    <meta property="og:description" content="Track shared expenses, see where everyone stands, and settle up with fewer transfers.">
+    <meta property="og:type" content="website">
+    <title>HISAAB | Shared costs, settled clearly</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="HISAAB home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hisaab</span>
+      </a>
+      <div class="topbar-meta">
+        <label class="sr-only" for="group-select">Current group</label>
+        <select class="group-select" id="group-select" aria-label="Switch current group"></select>
+        <button class="button button-secondary group-create-button" type="button" id="group-create-button">New group</button>
+        <button class="button button-secondary theme-toggle" type="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
+      </div>
+    </header>
+
+    <form class="group-form" id="group-form" hidden novalidate>
+      <div class="field">
+        <label class="field-label" for="group-name-input">Group name</label>
+        <input id="group-name-input" name="name" type="text" maxlength="60" autocomplete="off" placeholder="For example, Goa trip" required aria-describedby="group-error">
+        <p class="field-error" id="group-error" aria-live="polite"></p>
+      </div>
+      <div class="group-form-actions">
+        <button class="button button-secondary button-small" type="button" id="group-cancel">Cancel</button>
+        <button class="button button-primary button-small" type="submit" id="group-submit">Create group</button>
+      </div>
+    </form>
+
+    <main id="main-content" class="page-shell">
+      <section class="page-intro" aria-labelledby="page-title">
+        <div>
+          <h1 class="heading-1" id="page-title">Keep the good times.<br><span class="hero-title-accent">Lose the IOUs.</span></h1>
+          <p class="body-6 intro-copy">Track what everyone paid, see the balance at a glance, and settle with fewer transfers.</p>
+        </div>
+        <div class="intro-actions">
+          <button class="button button-secondary" type="button" id="toggle-member-form">Add a person</button>
+          <button class="button button-secondary" type="button" id="toggle-recurring-form">Add recurring expense</button>
+          <button class="button button-primary" type="button" id="toggle-expense-form">Add expense</button>
+        </div>
+        <div class="intro-visual" aria-hidden="true">
+          <div class="visual-orbit visual-orbit-outer"></div>
+          <div class="visual-orbit visual-orbit-inner"></div>
+          <div class="visual-receipt">
+            <span class="receipt-notch"></span>
+            <span class="receipt-line receipt-line-short"></span>
+            <span class="receipt-line"></span>
+            <span class="receipt-line receipt-line-medium"></span>
+            <span class="receipt-total"></span>
+          </div>
+          <span class="visual-spark visual-spark-one"></span>
+          <span class="visual-spark visual-spark-two"></span>
+        </div>
+      </section>
+
+      <div class="notice" id="app-notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="summary-grid" aria-label="Group summary">
+        <article class="summary-card summary-card-featured">
+          <span class="summary-label">Total spending</span>
+          <strong class="summary-value" id="total-spending">₹0.00</strong>
+          <span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16M6.5 4.5h11A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17V7a2.5 2.5 0 0 1 2.5-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M15.5 13h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">People</span>
+          <strong class="summary-value" id="member-count">0</strong>
+          <span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H7.4A3.4 3.4 0 0 0 4 18.4V20m15 0v-1.6a3.4 3.4 0 0 0-2.5-3.28M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Zm6-7.12a3.75 3.75 0 0 1 0 7.24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Expenses</span>
+          <strong class="summary-value" id="expense-count">0</strong>
+          <span class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h8l3 3V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V6a1.5 1.5 0 0 1 1-1.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 4.8V8H18m-8 4h4m-4 3h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </article>
+      </section>
+
+      <section class="forms-grid" aria-label="Entry forms">
+        <section class="form-panel" id="member-form-panel" aria-labelledby="member-form-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">People</p>
+              <h2 class="heading-5" id="member-form-heading">Add a person</h2>
+            </div>
+            <button type="button" class="icon-button" data-close-form="member" aria-label="Close add person form">×</button>
+          </div>
+          <form id="member-form" novalidate>
+            <label class="field-label" for="member-name">Name</label>
+            <div class="inline-form">
+              <input id="member-name" name="name" type="text" maxlength="60" autocomplete="off" placeholder="For example, Aanya" required aria-describedby="member-error">
+              <button class="button button-primary" type="submit" id="member-submit">Add person</button>
+            </div>
+            <p class="field-error" id="member-error" aria-live="polite"></p>
+            <button class="text-button" type="button" id="member-cancel" hidden>Cancel editing</button>
+          </form>
+        </section>
+
+        <section class="form-panel" id="expense-form-panel" aria-labelledby="expense-form-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Expense details</p>
+              <h2 class="heading-5" id="expense-form-heading">Add an expense</h2>
+            </div>
+            <button type="button" class="icon-button" data-close-form="expense" aria-label="Close expense form">×</button>
+          </div>
+          <form id="expense-form" novalidate>
+            <div class="form-fields">
+              <div class="field">
+                <label class="field-label" for="expense-description">Description</label>
+                <input id="expense-description" name="description" type="text" maxlength="100" placeholder="Dinner, taxi, groceries" required aria-describedby="description-error">
+                <p class="field-error" id="description-error" data-error-for="description" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="expense-amount">Amount</label>
+                <div class="currency-input">
+                  <span aria-hidden="true">₹</span>
+                  <input id="expense-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="17" placeholder="0.00" required aria-describedby="amount-error">
+                </div>
+                <p class="field-error" id="amount-error" data-error-for="amount" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="expense-payer">Paid by</label>
+                <select id="expense-payer" name="paidBy" required aria-describedby="payer-error">
+                  <option value="">Choose a person</option>
+                </select>
+                <p class="field-error" id="payer-error" data-error-for="paidBy" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="expense-category">Category</label>
+                <select id="expense-category" name="category" required></select>
+                <p class="field-error" data-error-for="category" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="expense-date">Expense date</label>
+                <input id="expense-date" name="expenseDate" type="date" required>
+                <p class="field-error" data-error-for="expenseDate" aria-live="polite"></p>
+              </div>
+            </div>
+            <fieldset class="split-fieldset" aria-describedby="split-hint split-error">
+              <legend class="field-label">Split between</legend>
+              <p class="field-hint" id="split-hint">Choose everyone who shares this cost.</p>
+              <div class="checkbox-list" id="split-members"></div>
+              <div class="field split-method-field">
+                <label class="field-label" for="split-method">Split method</label>
+                <select id="split-method" name="splitMethod">
+                  <option value="equal">Equal split</option>
+                  <option value="exact">Exact amounts</option>
+                  <option value="percentage">Percentages</option>
+                  <option value="shares">Share weights</option>
+                </select>
+              </div>
+              <div class="split-allocations" id="split-allocations"></div>
+              <p class="field-error" id="split-error" data-error-for="splitBetween" aria-live="polite"></p>
+              <p class="field-error" id="allocation-error" data-error-for="split" aria-live="polite"></p>
+            </fieldset>
+            <div class="form-footer">
+              <p class="field-error form-error" id="expense-form-error" aria-live="polite"></p>
+              <div class="form-actions">
+                <button class="button button-secondary" type="button" id="expense-cancel">Cancel</button>
+                <button class="button button-primary" type="submit" id="expense-submit">Save expense</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section class="overview-grid" aria-label="Balances and settlement">
+        <section class="content-card" aria-labelledby="people-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">The group</p>
+              <h2 class="heading-5" id="people-heading">People &amp; balances</h2>
+            </div>
+            <span class="count-pill" id="people-count-pill">0 people</span>
+          </div>
+          <div id="people-list"></div>
+        </section>
+
+        <section class="content-card settlement-card" aria-labelledby="settlement-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">The simplest way to settle</p>
+              <h2 class="heading-5" id="settlement-heading">Settle up</h2>
+            </div>
+            <span class="count-pill" id="transfer-count-pill">0 transfers</span>
+          </div>
+          <div id="settlement-list"></div>
+        </section>
+      </section>
+
+      <section class="content-card expenses-card" aria-labelledby="expenses-heading">
+        <div class="section-heading expenses-heading">
+          <div>
+            <p class="eyebrow">Your shared costs</p>
+            <h2 class="heading-5" id="expenses-heading">Expenses</h2>
+          </div>
+          <div class="export-actions">
+            <button class="button button-secondary button-small" type="button" id="export-csv">Export CSV</button>
+            <button class="button button-secondary button-small" type="button" id="export-pdf">Export PDF</button>
+            <button class="button button-secondary button-small" type="button" id="expenses-add-button">Add expense</button>
+          </div>
+        </div>
+        <div id="expenses-list"></div>
+      </section>
+
+      <section class="content-card analytics-card" aria-labelledby="analytics-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Group insights</p>
+            <h2 class="heading-5" id="analytics-heading">Spending analytics</h2>
+          </div>
+          <span class="count-pill" id="analytics-expense-count">0 expenses</span>
+        </div>
+        <div class="analytics-filters" aria-label="Analytics filters">
+          <div class="field">
+            <label class="field-label" for="analytics-from">From</label>
+            <input id="analytics-from" type="date">
+          </div>
+          <div class="field">
+            <label class="field-label" for="analytics-to">To</label>
+            <input id="analytics-to" type="date">
+          </div>
+          <div class="field">
+            <label class="field-label" for="analytics-category">Category</label>
+            <select id="analytics-category"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="analytics-period">Trend view</label>
+            <select id="analytics-period">
+              <option value="day">Daily</option>
+              <option value="week">Weekly</option>
+              <option value="month">Monthly</option>
+            </select>
+          </div>
+          <button class="button button-secondary button-small" type="button" id="analytics-reset">Clear filters</button>
+        </div>
+        <p class="field-error" id="analytics-error" role="alert" hidden></p>
+        <div id="analytics-empty" class="list-empty" hidden>
+          <strong>No spending to analyze</strong>
+          <p>Add expenses or adjust the date and category filters.</p>
+        </div>
+        <div id="analytics-content">
+          <div class="analytics-metrics">
+            <article><span>Total expenditure</span><strong id="analytics-total">₹0.00</strong></article>
+            <article><span>Average expense</span><strong id="analytics-average">₹0.00</strong></article>
+            <article><span>Highest expense</span><strong id="analytics-highest">—</strong></article>
+          </div>
+          <div class="analytics-grid">
+            <section aria-labelledby="category-chart-heading">
+              <h3 class="heading-6" id="category-chart-heading">Spending by category</h3>
+              <div id="category-chart"></div>
+            </section>
+            <section aria-labelledby="participant-chart-heading">
+              <h3 class="heading-6" id="participant-chart-heading">Participant spending</h3>
+              <div id="participant-chart"></div>
+            </section>
+            <section aria-labelledby="trend-chart-heading">
+              <h3 class="heading-6" id="trend-chart-heading">Spending trend</h3>
+              <div id="trend-chart"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-card recurring-card" aria-labelledby="recurring-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Templates, not transactions</p>
+            <h2 class="heading-5" id="recurring-heading">Recurring expenses</h2>
+          </div>
+          <button class="button button-secondary button-small" type="button" id="recurring-add-button">Add a rule</button>
+        </div>
+        <div id="recurring-list"></div>
+      </section>
+
+      <section class="form-panel recurring-form-panel" id="recurring-form-panel" aria-labelledby="recurring-form-heading" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Recurring rule</p>
+            <h2 class="heading-5" id="recurring-form-heading">Add recurring expense</h2>
+          </div>
+          <button type="button" class="icon-button" data-close-form="recurring" aria-label="Close recurring expense form">×</button>
+        </div>
+        <form id="recurring-form" novalidate>
+          <div class="form-fields recurring-fields">
+            <div class="field">
+              <label class="field-label" for="recurring-description">Description</label>
+              <input id="recurring-description" name="description" maxlength="100" required>
+              <p class="field-error" data-error-for="description" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="recurring-amount">Amount</label>
+              <div class="currency-input"><span aria-hidden="true">₹</span><input id="recurring-amount" name="amount" inputmode="decimal" required></div>
+              <p class="field-error" data-error-for="amount" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="recurring-payer">Paid by</label>
+              <select id="recurring-payer" name="paidBy" required></select>
+              <p class="field-error" data-error-for="paidBy" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="recurring-category">Category</label>
+              <select id="recurring-category" name="category" required></select>
+              <p class="field-error" data-error-for="category" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="recurring-start-date">Start date</label>
+              <input id="recurring-start-date" name="startDate" type="date" required>
+              <p class="field-error" data-error-for="startDate" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="recurring-unit">Frequency</label>
+              <select id="recurring-unit" name="unit">
+                <option value="day">Daily</option>
+                <option value="week">Weekly</option>
+                <option value="month">Monthly</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="recurring-interval">Every</label>
+              <input id="recurring-interval" name="interval" type="number" min="1" max="365" value="1" required>
+              <p class="field-hint">For example, every 2 weeks.</p>
+              <p class="field-error" data-error-for="interval" aria-live="polite"></p>
+            </div>
+          </div>
+          <fieldset class="split-fieldset">
+            <legend class="field-label">People sharing</legend>
+            <div class="checkbox-list" id="recurring-split-members"></div>
+            <label class="field-label" for="recurring-split-method">Split method</label>
+            <select id="recurring-split-method" name="splitMethod">
+              <option value="equal">Equal split</option>
+              <option value="exact">Exact amounts</option>
+              <option value="percentage">Percentages</option>
+              <option value="shares">Share weights</option>
+            </select>
+            <div class="split-allocations" id="recurring-split-allocations"></div>
+            <p class="field-error" data-error-for="splitBetween" aria-live="polite"></p>
+            <p class="field-error" data-error-for="split" aria-live="polite"></p>
+          </fieldset>
+          <p class="field-error" data-error-for="form" aria-live="polite"></p>
+          <div class="form-actions">
+            <button class="button button-secondary" type="button" id="recurring-cancel">Cancel</button>
+            <button class="button button-primary" type="submit" id="recurring-submit">Save rule</button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+  </body>
+</html>
