@@ -66,4 +66,5 @@ Recurring rules are templates with their own frequency and next occurrence index
 
 ## Deployment
 
-This folder can be hosted on GitHub Pages or another static host. A public repository and deployed URL are not created by this local project.
+- Live Website URL:
+https://hisaab-h.vercel.app
